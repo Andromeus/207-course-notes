@@ -8,7 +8,8 @@ public class Rectangle {
     }
 
     public double area(){
-        return width*height;
+
+        return width * height;
     }
 
     /**
@@ -21,9 +22,6 @@ public class Rectangle {
     }
 
     public boolean isLargerThan(Rectangle other){
-        if (area() > other.area())
-            return true;
-        else
-            return false;
+        return area() > other.area();
     }
 }
