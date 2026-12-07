@@ -1,4 +1,5 @@
 @startuml
+!pragma layout smetana
 skinparam dpi 150
 skinparam classAttributeIconSize 0
 hide empty members
@@ -27,19 +28,74 @@ abstract class Item {
   + getCatalogueNumber() : String
 }
 
-' TODO: add boxes for Book and DVD. What differs between them — a whole class,
-'       or just the value of a loan-period field?
+class Book {
+  - onLoan : boolean
+  - holds : List<Hold>
+  + getLoanPeriodDays() : int
+  + isOnLoan() : boolean
+  + placeHold(member : Member) : Hold
+}
 
-' TODO: reference-only items cannot be borrowed at all. Decide how to say that
-'       in the diagram: a subclass, or an interface (e.g. "Borrowable") that
-'       only some items realize?
+class DVD {
+  - onLoan : boolean
+  - holds : List<Hold>
+  + getLoanPeriodDays() : int
+  + isOnLoan() : boolean
+  + placeHold(member : Member) : Hold
+}
 
-' TODO: add Member and Librarian. What do they have in common? Add the common
-'       supertype if you think one is warranted.
+' Reference-only items: an Item that does NOT realize Borrowable, so it has no
+' loan or hold operations at all.
+interface Borrowable {
+  + getLoanPeriodDays() : int
+  + isOnLoan() : boolean
+  + placeHold(member : Member) : Hold
+}
 
-' TODO: add whatever represents a hold, and connect it to the classes that need
-'       to know about it.
+class ReferenceItem
 
-' TODO: add the arrows between all of your types.
+' Member and Librarian: both are people with an id the library knows them by.
+abstract class LibraryUser {
+  - id : String
+  + getId() : String
+}
+
+class Member {
+  - lateFee : double
+  + getLateFee() : double
+  + clearLateFee() : void
+}
+
+class Librarian {
+  + addItem(item : Item) : void
+  + waiveLateFee(member : Member) : void
+}
+
+class Catalogue {
+  - items : List<Item>
+  + addItem(item : Item) : void
+}
+
+' A hold records which member is waiting for which item. The item keeps its
+' holds, because it is the object you have in hand when it comes back.
+class Hold {
+  - member : Member
+  - item : Borrowable
+}
+
+Item <|-- Book
+Item <|-- DVD
+Item <|-- ReferenceItem
+Borrowable <|.. Book
+Borrowable <|.. DVD
+
+LibraryUser <|-- Member
+LibraryUser <|-- Librarian
+
+Catalogue "1" o-- "*" Item
+Librarian --> Catalogue
+Book "1" --> "*" Hold
+DVD "1" --> "*" Hold
+Hold "*" --> "1" Member
 
 @enduml
